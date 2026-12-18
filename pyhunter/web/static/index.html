@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>PyHunter · Tableau de bord</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l11 4v9c0 7-5 12-11 15C10 27 5 22 5 15V6z' fill='%2314213d'/%3E%3Ccircle cx='16' cy='15' r='4' fill='%23ffb703'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M16 2l11 4v9c0 7-5 12-11 15C10 27 5 22 5 15V6z" fill="#ffffff" fill-opacity=".14" stroke="#ffffff" stroke-width="1.5"/><circle cx="16" cy="15" r="4" fill="#ffb703"/></svg>
+    <div><strong>PyHunter</strong><span class="brand-sub">Tableau de bord d'analyse</span></div>
+  </div>
+  <div class="tools">
+    <label class="sr-only" for="report-select">Rapport affiché</label>
+    <select id="report-select" hidden></select>
+    <button id="btn-open" class="btn" type="button">Ouvrir un rapport…</button>
+    <input id="file-input" type="file" accept=".json,application/json" hidden>
+    <button id="btn-theme" class="btn" type="button" aria-label="Changer de thème clair/sombre">Thème</button>
+    <button id="btn-print" class="btn" type="button">Imprimer</button>
+  </div>
+</header>
+
+<nav id="tabs" class="tabs" role="tablist" aria-label="Sections du rapport"></nav>
+<main id="main" tabindex="-1"></main>
+
+<aside id="drawer" class="drawer" role="dialog" aria-modal="false" aria-labelledby="drawer-title" hidden></aside>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="dropzone" class="dropzone" hidden><div>Déposez un fichier <code>rapport.json</code> pour l'ouvrir</div></div>
+<noscript><p class="empty">Ce tableau de bord nécessite JavaScript.</p></noscript>
+</body>
+</html>

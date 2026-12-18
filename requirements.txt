@@ -1,0 +1,5 @@
+PyYAML>=6.0
+scapy>=2.5        # lecture PCAP/PCAPNG (repli sur un parseur intégré si absent)
+python-evtx>=0.8  # lecture des .evtx binaires (optionnel : les exports .xml fonctionnent sans)
+defusedxml>=0.7   # parsing XML sûr (les journaux sont des données non fiables)
+pytest>=8.0       # tests (les tests sont aussi lançables avec: python -m unittest)

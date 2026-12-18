@@ -1,0 +1,5 @@
+# Exemple d'allowlist (utilisation : --allowlist rules/allowlist.yaml)
+# Adresses/réseaux légitimes dont les événements sont ignorés AVANT détection.
+# À utiliser avec prudence : tout ce qui est listé devient invisible pour PyHunter.
+- 10.0.0.50          # scanner de vulnérabilités interne (évite SCAN-001)
+- 192.168.10.0/24    # réseau d'administration

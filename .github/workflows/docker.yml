@@ -1,0 +1,14 @@
+name: docker
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t pyhunter:ci .
+      - name: L'image ne tourne pas en root
+        run: test "$(docker run --rm --entrypoint id pyhunter:ci -u)" != "0"
+      - name: Démo dans un conteneur durci (lecture seule, sans capability)
+        run: >
+          docker run --rm --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges
+          pyhunter:ci demo --dir /tmp/s --out /tmp/o --cache /tmp/c.json

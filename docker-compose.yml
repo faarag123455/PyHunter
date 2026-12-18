@@ -1,0 +1,61 @@
+# PyHunter : conteneurs durcis (non-root, système de fichiers en lecture seule, aucune capability).
+#
+#   mkdir -p data out cache                       # data/ = vos PCAP et journaux
+#   export PYHUNTER_UID=$(id -u) PYHUNTER_GID=$(id -g)   # Linux : écrire dans ./out avec votre UID
+#   docker compose run --rm pyhunter analyze --pcap /data/capture.pcap --authlog /data/auth.log --year 2026 \
+#       --out /out --cache /cache/ioc_cache.json --formats html,json,csv,navigator,ecs,splunk,cef
+#   docker compose up -d dashboard                # http://127.0.0.1:8765
+name: pyhunter
+
+x-hardened: &hardened
+  build: .
+  image: pyhunter:1.2
+  user: "${PYHUNTER_UID:-10001}:${PYHUNTER_GID:-10001}"
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  mem_limit: 512m
+  pids_limit: 100
+
+services:
+  pyhunter:                      # outil en ligne de commande, lancé à la demande
+    <<: *hardened
+    profiles: ["cli"]
+    restart: "no"
+    environment:
+      - VT_API_KEY               # transmise depuis l'environnement de l'hôte, jamais écrite dans l'image ni ce fichier
+    volumes:
+      - ./data:/data:ro
+      - ./out:/out
+      - ./cache:/cache
+
+  dashboard:                     # tableau de bord web (lecture seule sur ./out)
+    <<: *hardened
+    restart: unless-stopped
+    command:
+      - serve
+      - --dir
+      - /data/reports
+      - --host
+      - 0.0.0.0                  # dans le conteneur ; le port n'est publié que sur la boucle locale de l'hôte (ci-dessous)
+      - --port
+      - "8765"
+      - --allow-host
+      - "localhost:${PYHUNTER_PORT:-8765}"
+      - --allow-host
+      - "127.0.0.1:${PYHUNTER_PORT:-8765}"
+      - --allow-host
+      - "127.0.0.1:8765"         # sonde de santé interne
+    ports:
+      - "127.0.0.1:${PYHUNTER_PORT:-8765}:8765"
+    volumes:
+      - ./out:/data/reports:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/api/reports', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

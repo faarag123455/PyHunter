@@ -1,0 +1,127 @@
+{
+  "meta": {
+    "regles": "C:\\Users\\chebb\\OneDrive\\Desktop\\pyhunter\\rules\\rules.yaml",
+    "entrees": {
+      "auth.log:auth.log": "6 évt."
+    },
+    "evenements_total": 6,
+    "integrite": [
+      {
+        "role": "auth.log",
+        "fichier": "auth.log",
+        "chemin": "C:\\Users\\chebb\\OneDrive\\Desktop\\pyhunter\\demo\\auth.log",
+        "taille_octets": 755,
+        "modifie_le": "2026-11-28T15:13:06Z",
+        "sha256": "4c25f6abd33a4e3ff815a3223a667e325397bb5d69bcba54e0665eee5e5d3338"
+      },
+      {
+        "role": "regles",
+        "fichier": "rules.yaml",
+        "chemin": "C:\\Users\\chebb\\OneDrive\\Desktop\\pyhunter\\rules\\rules.yaml",
+        "taille_octets": 3057,
+        "modifie_le": "2026-11-28T14:17:09Z",
+        "sha256": "549e84cc3cb4d8cd3c7de3b973f5e3641995e7b872a7b214b4206619f89346e7"
+      }
+    ],
+    "ignores_allowlist": 0,
+    "mode_enrichissement": "desactive",
+    "outil": "PyHunter",
+    "version": "1.2.0",
+    "genere_le": "2026-11-28T18:38:00Z"
+  },
+  "synthese": {
+    "alertes": 1,
+    "incidents": 1,
+    "par_severite": {
+      "critique": 1,
+      "haute": 0,
+      "moyenne": 0,
+      "faible": 0
+    },
+    "ioc_malveillants": 0
+  },
+  "incidents": [
+    {
+      "severite": "critique",
+      "compromission_probable": true,
+      "adresses": [
+        "192.168.1.100"
+      ],
+      "debut": "2026-11-28T14:00:05Z",
+      "fin": "2026-11-28T14:00:25Z",
+      "tactiques": [
+        "Initial Access / Persistence"
+      ],
+      "alertes": [
+        "COR-001"
+      ],
+      "chronologie": [
+        {
+          "debut": "2026-11-28T14:00:05Z",
+          "regle": "COR-001",
+          "titre": "Connexion réussie après brute force",
+          "severite": "critique",
+          "tactique": "Initial Access / Persistence",
+          "technique": "T1078"
+        }
+      ],
+      "id": "INC-001"
+    }
+  ],
+  "alertes": [
+    {
+      "id": "COR-001",
+      "titre": "Connexion réussie après brute force",
+      "severite": "critique",
+      "attack": "T1078",
+      "source": "auth.log",
+      "src_ip": "192.168.1.100",
+      "dst_ip": null,
+      "debut": "2026-11-28T14:00:05Z",
+      "fin": "2026-11-28T14:00:25Z",
+      "nombre": 1,
+      "resume": "Connexion ssh réussie depuis 192.168.1.100 (compte : user) après une rafale de 5 échecs : compromission probable.",
+      "preuves": [
+        "2026-11-28T14:00:05Z  Nov 28 14:00:05 server sshd[1002]: Failed password for invalid user admin from 192.168.1.100 port 50101 ssh2",
+        "2026-11-28T14:00:09Z  Nov 28 14:00:09 server sshd[1003]: Failed password for invalid user admin from 192.168.1.100 port 50102 ssh2",
+        "2026-11-28T14:00:13Z  Nov 28 14:00:13 server sshd[1004]: Failed password for invalid user admin from 192.168.1.100 port 50103 ssh2",
+        "2026-11-28T14:00:17Z  Nov 28 14:00:17 server sshd[1005]: Failed password for invalid user admin from 192.168.1.100 port 50104 ssh2",
+        "2026-11-28T14:00:21Z  Nov 28 14:00:21 server sshd[1006]: Failed password for invalid user admin from 192.168.1.100 port 50105 ssh2",
+        "2026-11-28T14:00:25Z  Nov 28 14:00:25 server sshd[1007]: Accepted password for user from 192.168.1.100 port 50106 ssh2"
+      ],
+      "iocs": [
+        {
+          "type": "ip",
+          "valeur": "192.168.1.100"
+        }
+      ],
+      "reponse": [
+        "Considérer le compte comme compromis : désactiver la session et réinitialiser les identifiants.",
+        "Isoler l'hôte le temps de l'investigation, collecter les journaux et la mémoire.",
+        "Chercher la persistance (clés Run, tâches planifiées, authorized_keys)."
+      ],
+      "metrique": "succes_apres_echecs",
+      "seuil": "succes_apres_echecs >= 1 / 120s",
+      "incident": "INC-001",
+      "cti": []
+    }
+  ],
+  "ioc": [],
+  "mitre_attack": [
+    {
+      "id": "T1078",
+      "tactique": "Initial Access / Persistence",
+      "nom": "Valid Accounts",
+      "url": "https://attack.mitre.org/techniques/T1078/",
+      "regles": [
+        "COR-001"
+      ],
+      "alertes": 1
+    }
+  ],
+  "actions_recommandees": [
+    "Considérer le compte comme compromis : désactiver la session et réinitialiser les identifiants.",
+    "Isoler l'hôte le temps de l'investigation, collecter les journaux et la mémoire.",
+    "Chercher la persistance (clés Run, tâches planifiées, authorized_keys)."
+  ]
+}

@@ -1,0 +1,73 @@
+# Règles de détection PyHunter : modifiables sans toucher au code.
+# Champs obligatoires : id, titre, source, condition, fenetre, severite, attack
+# Métriques : echecs_auth | ports_distincts | entropie_dns | succes_apres_echecs
+
+- id: BF-001
+  titre: Brute force SSH
+  description: Rafale d'échecs d'authentification SSH depuis une même adresse.
+  source: auth.log
+  condition: echecs_auth >= 10
+  fenetre: 60s
+  severite: haute
+  attack: T1110
+  service: [ssh]
+  reponse:
+    - Bloquer l'adresse source au pare-feu (liste de blocage temporaire).
+    - Vérifier les connexions réussies depuis cette adresse (voir COR-001).
+    - Imposer l'authentification par clé et désactiver PasswordAuthentication.
+
+- id: BF-002
+  titre: Brute force RDP
+  description: Rafale d'échecs de connexion Windows (4625) de type RDP/réseau.
+  source: evtx
+  condition: echecs_auth >= 10
+  fenetre: 60s
+  severite: haute
+  attack: T1110
+  service: [rdp, network]       # LogonType 10 = RDP, 3 = réseau (RDP avec NLA)
+  reponse:
+    - Bloquer l'adresse source et restreindre l'exposition de RDP (VPN, NLA).
+    - Verrouiller ou réinitialiser les comptes ciblés.
+    - Rechercher un événement 4624 réussi depuis la même adresse.
+
+- id: COR-001
+  titre: Connexion réussie après brute force
+  description: Une authentification réussit juste après une rafale d'échecs (compromission probable).
+  source: [auth.log, evtx]
+  condition: succes_apres_echecs >= 1
+  fenetre: 120s
+  severite: critique
+  attack: T1078
+  echecs_min: 5                 # taille minimale de la rafale d'échecs précédente
+  reponse:
+    - "Considérer le compte comme compromis : désactiver la session et réinitialiser les identifiants."
+    - Isoler l'hôte le temps de l'investigation, collecter les journaux et la mémoire.
+    - Chercher la persistance (clés Run, tâches planifiées, authorized_keys).
+
+- id: SCAN-001
+  titre: Scan de ports TCP
+  description: Une source sonde de nombreux ports distincts d'une même cible (SYN).
+  source: pcap
+  condition: ports_distincts >= 20
+  fenetre: 30s
+  severite: moyenne
+  attack: T1046
+  reponse:
+    - Identifier la source (interne ou externe) et la bloquer si malveillante.
+    - Vérifier quels ports ont répondu (services exposés) et fermer ceux qui sont inutiles.
+
+- id: DNS-001
+  titre: Requêtes DNS à forte entropie (DGA / tunnel DNS)
+  description: Noms de domaine d'allure aléatoire, typiques d'une DGA ou d'un tunnel DNS.
+  source: pcap
+  condition: entropie_dns >= 3.5
+  fenetre: 120s
+  severite: haute
+  attack: T1071.004
+  longueur_min: 12              # longueur minimale du libellé le plus long (hors TLD)
+  requetes_min: 5               # nb minimal de requêtes suspectes dans la fenêtre
+  liste_blanche: [cloudfront.net, akamaiedge.net, amazonaws.com, googleusercontent.com]
+  reponse:
+    - Bloquer les domaines suspects au résolveur DNS (sinkhole).
+    - Isoler l'hôte émetteur et rechercher le processus à l'origine des requêtes.
+    - Soumettre les domaines à la Threat Intelligence (VirusTotal).

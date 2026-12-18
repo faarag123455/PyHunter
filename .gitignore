@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+
+# Tests and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local cache and generated data
+cache/
+samples/
+rapport*/
+out/
+data/
+
+# IDE and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

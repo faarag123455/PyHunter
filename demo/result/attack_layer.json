@@ -1,0 +1,27 @@
+{
+  "name": "PyHunter - techniques observées",
+  "versions": {
+    "attack": "16",
+    "navigator": "5.1.0",
+    "layer": "4.5"
+  },
+  "domain": "enterprise-attack",
+  "description": "Généré par PyHunter 1.2.0 le 2026-11-28T15:13:46Z",
+  "sorting": 3,
+  "gradient": {
+    "colors": [
+      "#ffe766",
+      "#ff6666"
+    ],
+    "minValue": 0,
+    "maxValue": 1
+  },
+  "techniques": [
+    {
+      "techniqueID": "T1078",
+      "score": 1,
+      "comment": "Règles : COR-001",
+      "enabled": true
+    }
+  ]
+}
